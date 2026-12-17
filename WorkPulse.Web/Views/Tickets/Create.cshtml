@@ -1,0 +1,65 @@
+@{
+    ViewData["Title"] = "New Ticket";
+}
+@model TicketCreateViewModel
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card wp-card">
+            <div class="card-header">Submit a Ticket</div>
+            <div class="card-body">
+                <div asp-validation-summary="All" class="text-danger small mb-3"></div>
+                <form asp-action="Create" method="post" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label asp-for="Title" class="form-label"></label>
+                        <input asp-for="Title" class="form-control" placeholder="Short summary of the issue" />
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label d-block">Category</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" asp-for="Category" value="@TicketCategory.ItSupport" id="catIt" />
+                                <label class="form-check-label" for="catIt">IT Support — technical problems</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" asp-for="Category" value="@TicketCategory.HrComplaint" id="catHr" />
+                                <label class="form-check-label" for="catHr">HR Complaint — workplace issues</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Priority" class="form-label"></label>
+                            <select asp-for="Priority" class="form-select" asp-items="Html.GetEnumSelectList<TicketPriority>()"></select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3 d-none" id="confidentialWrap">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" asp-for="IsConfidential" />
+                            <label asp-for="IsConfidential" class="form-check-label"></label>
+                            <div class="form-text">Confidential complaints are visible only to you and the HR Manager.</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" class="form-control" rows="6" placeholder="Describe the issue in detail…"></textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Attachments" class="form-label"></label>
+                        <input asp-for="Attachments" type="file" class="form-control" multiple />
+                        <span class="form-text">Up to 5 files, 5 MB each — pdf, doc(x), xls(x), images, txt, zip.</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Submit Ticket</button>
+                    <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

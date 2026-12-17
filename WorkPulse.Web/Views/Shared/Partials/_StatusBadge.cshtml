@@ -1,0 +1,5 @@
+@model string
+@{
+    var color = BadgeColors.For(Model ?? string.Empty);
+}
+<span class="badge text-bg-@color rounded-pill">@Model</span>

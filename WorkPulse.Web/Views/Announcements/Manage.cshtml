@@ -1,0 +1,61 @@
+@{
+    ViewData["Title"] = "Manage Announcements";
+}
+@model PagedResultDto<AnnouncementDto>
+
+<div class="card wp-card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>All Announcements</span>
+        <a class="btn btn-primary btn-sm" asp-action="Create">+ New Announcement</a>
+    </div>
+    <div class="card-body">
+        @if (!Model.Items.Any())
+        {
+            <p class="text-muted text-center py-4 mb-0">No announcements published yet.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover wp-table">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Target</th>
+                            <th>Author</th>
+                            <th>Published</th>
+                            <th>Expires</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var announcement in Model.Items)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@announcement.Title</td>
+                                <td><span class="badge text-bg-light border">@announcement.TargetName</span></td>
+                                <td>@announcement.AuthorName</td>
+                                <td class="text-muted small">@announcement.PublishedAt.ToString("dd MMM yyyy")</td>
+                                <td class="text-muted small">@(announcement.ExpiresAt?.ToString("dd MMM yyyy") ?? "—")</td>
+                                <td>
+                                    <partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@(announcement.IsActive ? "Active" : "Inactive")" />
+                                </td>
+                                <td class="text-end">
+                                    <form asp-action="ToggleActive" asp-route-id="@announcement.Id" method="post"
+                                          data-confirm="@(announcement.IsActive
+                                              ? $"Hide '{announcement.Title}' from all feeds?"
+                                              : $"Re-publish '{announcement.Title}'?")">
+                                        <button type="submit" class="btn btn-sm btn-outline-@(announcement.IsActive ? "danger" : "success")">
+                                            @(announcement.IsActive ? "Unpublish" : "Re-publish")
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <partial name="~/Views/Shared/Partials/_Pagination.cshtml" model="Model" />
+    </div>
+</div>

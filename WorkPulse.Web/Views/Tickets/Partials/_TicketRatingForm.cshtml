@@ -1,0 +1,22 @@
+@model TicketDetailDto
+
+<div class="card wp-card border-success">
+    <div class="card-header">Rate this ticket</div>
+    <div class="card-body">
+        <p class="text-muted small">Your ticket was resolved. How was the support experience?</p>
+        <form asp-action="Rate" method="post">
+            <input type="hidden" name="TicketId" value="@Model.Id" />
+            <div class="wp-stars mb-3">
+                @for (var star = 5; star >= 1; star--)
+                {
+                    <input type="radio" id="star-@star" name="Rating" value="@star" />
+                    <label for="star-@star" title="@star star@(star > 1 ? "s" : "")"></label>
+                }
+            </div>
+            <div class="mb-3">
+                <textarea name="Feedback" class="form-control" rows="3" placeholder="Optional feedback…"></textarea>
+            </div>
+            <button type="submit" class="btn btn-success btn-sm">Submit Rating & Close</button>
+        </form>
+    </div>
+</div>

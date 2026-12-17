@@ -1,0 +1,92 @@
+@{
+    ViewData["Title"] = "Tickets";
+}
+@model TicketIndexViewModel
+
+<div class="card wp-card">
+    <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
+        <span>Tickets</span>
+        <a class="btn btn-primary btn-sm" asp-action="Create">+ New Ticket</a>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-2 mb-3">
+            <div class="col-md-4">
+                <input type="text" name="search" value="@Model.Search" class="form-control form-control-sm" placeholder="Search title or ticket #…" />
+            </div>
+            <div class="col-md-3">
+                <select name="category" class="form-select form-select-sm" asp-for="@Model.Category" asp-items="Html.GetEnumSelectList<TicketCategory>()">
+                    <option value="">All categories</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="status" class="form-select form-select-sm" asp-for="@Model.Status" asp-items="Html.GetEnumSelectList<TicketStatus>()">
+                    <option value="">All statuses</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="priority" class="form-select form-select-sm" asp-for="@Model.Priority" asp-items="Html.GetEnumSelectList<TicketPriority>()">
+                    <option value="">Priority</option>
+                </select>
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-sm btn-outline-secondary w-100">Go</button>
+            </div>
+        </form>
+
+        @if (!Model.Tickets.Items.Any())
+        {
+            <p class="text-muted text-center py-5 mb-0">No tickets match the current filters.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover wp-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                            <th>Created By</th>
+                            <th>Assigned To</th>
+                            <th>Updated</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var ticket in Model.Tickets.Items)
+                        {
+                            <tr>
+                                <td class="text-muted">#@ticket.Id</td>
+                                <td>
+                                    <a class="fw-semibold text-decoration-none" asp-action="Details" asp-route-id="@ticket.Id">@ticket.Title</a>
+                                    <div class="small">
+                                        @if (ticket.IsConfidential)
+                                        {
+                                            <span class="text-danger" title="Confidential">&#128274; confidential</span>
+                                        }
+                                        @if (ticket.IsEscalated)
+                                        {
+                                            <span class="text-warning" title="Escalated">&#9889; escalated</span>
+                                        }
+                                        @if (ticket.Rating.HasValue)
+                                        {
+                                            <span class="text-warning" title="Rated @ticket.Rating/5">@string.Concat(Enumerable.Repeat("★", ticket.Rating.Value))</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td><span class="badge text-bg-light border">@EnumDisplay.Text(ticket.Category)</span></td>
+                                <td><partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="EnumDisplay.Text(ticket.Priority)" /></td>
+                                <td><partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="EnumDisplay.Text(ticket.Status)" /></td>
+                                <td>@ticket.CreatedByName</td>
+                                <td>@(ticket.AssignedToName ?? "—")</td>
+                                <td class="text-muted small">@ticket.UpdatedAt.ToString("dd MMM, HH:mm")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <partial name="~/Views/Shared/Partials/_Pagination.cshtml" model="Model.Tickets" />
+    </div>
+</div>

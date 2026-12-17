@@ -1,0 +1,13 @@
+@{
+    ViewData["Title"] = "Dashboard";
+}
+@model DashboardViewModel
+
+<div class="row g-4">
+    <div class="col-lg-7 d-flex flex-column gap-4">
+        <partial name="Partials/_AttendanceWidget" model="Model.Widget" />
+    </div>
+    <div class="col-lg-5">
+        <partial name="Partials/_AnnouncementsFeed" model="Model.Announcements" />
+    </div>
+</div>

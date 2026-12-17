@@ -1,0 +1,48 @@
+@model AttendanceWidgetViewModel
+
+<div class="card wp-card h-100">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Today's Attendance</span>
+        <span class="text-muted small">@Model.Today.ToString("dddd, dd MMMM yyyy")</span>
+    </div>
+    <div class="card-body d-flex flex-column justify-content-center align-items-center text-center py-4">
+        @if (Model.Record == null)
+        {
+            <p class="text-muted mb-3">No attendance record for today yet.</p>
+            <form asp-controller="Attendance" asp-action="CheckIn" method="post">
+                <button type="submit" class="btn btn-primary btn-lg px-5 rounded-pill">Check In</button>
+            </form>
+            @if (Model.WorkStartTime.HasValue)
+            {
+                <p class="text-muted small mt-3 mb-0">
+                    Work hours: @Model.WorkStartTime.Value.ToString("HH\\:mm") – @Model.WorkEndTime?.ToString("HH\\:mm")
+                </p>
+            }
+        }
+        else if (Model.Record.CheckInTime.HasValue && !Model.Record.CheckOutTime.HasValue)
+        {
+            <p class="text-muted mb-1">Checked in at</p>
+            <div class="wp-clock">@Model.Record.CheckInTime.Value.ToString("HH:mm")</div>
+            @if (Model.Record.Status == AttendanceStatus.Late)
+            {
+                <div class="mt-2">
+                    <partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@("Late")" />
+                    <span class="text-muted small ms-1">+@Model.Record.LateMinutes min</span>
+                </div>
+            }
+            <form asp-controller="Attendance" asp-action="CheckOut" method="post" class="mt-4">
+                <button type="submit" class="btn btn-outline-primary btn-lg px-5 rounded-pill">Check Out</button>
+            </form>
+        }
+        else
+        {
+            <p class="text-muted mb-1">You're done for today</p>
+            <div class="wp-clock">
+                @Model.Record.CheckInTime?.ToString("HH:mm") – @Model.Record.CheckOutTime?.ToString("HH:mm")
+            </div>
+            <div class="mt-3">
+                <partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="EnumDisplay.Text(Model.Record.Status!.Value)" />
+            </div>
+        }
+    </div>
+</div>

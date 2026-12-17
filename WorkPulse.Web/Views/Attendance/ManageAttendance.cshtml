@@ -1,0 +1,91 @@
+@{
+    ViewData["Title"] = "Manage Attendance";
+}
+@model ManageAttendanceViewModel
+
+<div class="card wp-card">
+    <div class="card-header">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-2">
+                <label class="form-label small text-muted mb-1">Date</label>
+                <input type="date" name="date" value="@Model.Date.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small text-muted mb-1">Department</label>
+                <select name="departmentId" class="form-select form-select-sm" asp-items='new SelectList(Model.Departments, "Id", "Name")'>
+                    <option value="">All departments</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted mb-1">Status</label>
+                <select name="status" class="form-select form-select-sm" asp-for="@Model.Status"
+                        asp-items="Html.GetEnumSelectList<AttendanceStatus>()">
+                    <option value="">All</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small text-muted mb-1">Employee</label>
+                <input type="text" name="search" value="@Model.Search" class="form-control form-control-sm" placeholder="Name or email…" />
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-sm btn-outline-secondary w-100">Filter</button>
+            </div>
+        </form>
+    </div>
+    <div class="card-body">
+        @if (!Model.Records.Items.Any())
+        {
+            <p class="text-muted text-center py-4 mb-0">No attendance records match the filters for this day.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover wp-table">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Department</th>
+                            <th>Check In</th>
+                            <th>Check Out</th>
+                            <th>Status</th>
+                            <th>Late</th>
+                            <th>Notes</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var record in Model.Records.Items)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">@record.EmployeeName</div>
+                                    <div class="text-muted small">@(record.IsAdjusted ? "Adjusted by HR" : "")</div>
+                                </td>
+                                <td>@record.DepartmentName</td>
+                                <td data-checkin="@record.CheckInTime?.ToString("o")">@record.CheckInTime?.ToString("HH:mm")</td>
+                                <td>@record.CheckOutTime?.ToString("HH:mm")</td>
+                                <td>
+                                    <partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@(record.Status.HasValue ? EnumDisplay.Text(record.Status.Value) : "No record")" />
+                                </td>
+                                <td>@(record.LateMinutes > 0 ? $"{record.LateMinutes} min" : "—")</td>
+                                <td class="text-muted small" style="max-width: 220px;">@record.Notes</td>
+                                <td class="text-end">
+                                    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editAttendanceModal"
+                                            data-id="@record.Id"
+                                            data-checkin="@record.CheckInTime?.ToString("o")"
+                                            data-checkout="@record.CheckOutTime?.ToString("o")"
+                                            data-status="@((int?)record.Status ?? 1)">
+                                        Edit
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <partial name="~/Views/Shared/Partials/_Pagination.cshtml" model="Model.Records" />
+    </div>
+</div>
+
+<partial name="Partials/_EditAttendanceModal" model="new AttendanceAdjustViewModel()" />

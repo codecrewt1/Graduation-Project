@@ -1,0 +1,33 @@
+@using System.Security.Claims
+@{
+    var role = User.FindFirst(ClaimTypes.Role)?.Value ?? RoleNames.Employee;
+}
+<nav class="wp-topbar">
+    <button class="btn btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas"
+            data-bs-target="#appSidebar" aria-controls="appSidebar" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <h1 class="wp-page-title">@ViewData["Title"]</h1>
+
+    <div class="ms-auto dropdown">
+        <button class="btn btn-light border d-flex align-items-center gap-2" data-bs-toggle="dropdown" aria-expanded="false">
+            <span class="wp-brand-icon" style="width:30px;height:30px;font-size:0.85rem;">
+                @((User.GetFullName()?.Trim().FirstOrDefault() ?? '?').ToString().ToUpper())
+            </span>
+            <span class="d-none d-md-inline">@User.GetFullName()</span>
+            <span class="badge text-bg-primary-subtle text-primary-emphasis d-none d-md-inline">@EnumDisplay.Role(role)</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+            <li>
+                <a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword">Change Password</a>
+            </li>
+            <li><hr class="dropdown-divider" /></li>
+            <li>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="dropdown-item text-danger">Logout</button>
+                </form>
+            </li>
+        </ul>
+    </div>
+</nav>

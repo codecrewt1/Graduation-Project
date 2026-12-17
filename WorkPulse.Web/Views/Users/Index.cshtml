@@ -1,0 +1,88 @@
+@{
+    ViewData["Title"] = "Employees";
+}
+@model UserIndexViewModel
+
+<div class="card wp-card">
+    <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center">
+        <span>Employee Accounts</span>
+        <a class="btn btn-primary btn-sm" asp-action="Create">+ Create Employee</a>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-2 mb-3">
+            <div class="col-md-4">
+                <input type="text" name="search" value="@Model.Search" class="form-control form-control-sm" placeholder="Search name or email…" />
+            </div>
+            <div class="col-md-3">
+                <select name="departmentId" class="form-select form-select-sm" asp-items='new SelectList(Model.Departments, "Id", "Name")'>
+                    <option value="">All departments</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="status" class="form-select form-select-sm" asp-for="@Model.Status">
+                    <option value="">All</option>
+                    <option value="true">Active</option>
+                    <option value="false">Deactivated</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-outline-secondary btn-sm w-100">Filter</button>
+            </div>
+        </form>
+
+        @if (!Model.Users.Items.Any())
+        {
+            <p class="text-muted text-center py-4 mb-0">No employees match the current filters.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover wp-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Department</th>
+                            <th>Role</th>
+                            <th>Hired</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model.Users.Items)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">@user.FullName</div>
+                                    <div class="text-muted small">@user.Email</div>
+                                </td>
+                                <td>@user.DepartmentName</td>
+                                <td><span class="badge text-bg-light border">@EnumDisplay.Role(user.RoleName)</span></td>
+                                <td>@user.HireDate.ToString("dd MMM yyyy")</td>
+                                <td>
+                                    <div class="small">@EnumDisplay.Text(user.EmploymentType)</div>
+                                    <div class="text-muted" style="font-size: 0.75rem;">@EnumDisplay.Text(user.WorkMode)</div>
+                                </td>
+                                <td>
+                                    <partial name="~/Views/Shared/Partials/_StatusBadge.cshtml" model="@(user.IsActive ? "Active" : "Inactive")" />
+                                </td>
+                                <td class="text-end">
+                                    <form asp-action="ToggleStatus" asp-route-id="@user.Id" method="post"
+                                          data-confirm="@(user.IsActive
+                                              ? $"Deactivate {user.FullName}? Login will be blocked, past data stays."
+                                              : $"Reactivate {user.FullName}?")">
+                                        <button type="submit" class="btn btn-sm btn-outline-@(user.IsActive ? "danger" : "success")">
+                                            @(user.IsActive ? "Deactivate" : "Activate")
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <partial name="~/Views/Shared/Partials/_Pagination.cshtml" model="Model.Users" />
+    </div>
+</div>

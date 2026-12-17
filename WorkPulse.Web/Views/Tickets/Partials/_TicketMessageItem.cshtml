@@ -1,0 +1,23 @@
+@model TicketMessageDto
+
+<div class="wp-msg @(Model.IsInternalNote ? "wp-msg-internal" : "") mb-3">
+    <div class="d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">@Model.SenderName
+            @if (Model.IsInternalNote)
+            {
+                <span class="badge text-bg-dark ms-1">Internal Note</span>
+            }
+        </span>
+        <span class="text-muted small">@Model.CreatedAt.ToString("dd MMM yyyy, HH:mm")</span>
+    </div>
+    <p class="wp-msg-body">@Model.MessageBody</p>
+    @if (Model.Attachments.Any())
+    {
+        <div class="mt-2">
+            @foreach (var file in Model.Attachments)
+            {
+                <a class="wp-attachment-chip" href="@file.FilePath" download>&#128206; @file.FileName (@(file.FileSize / 1024) KB)</a>
+            }
+        </div>
+    }
+</div>

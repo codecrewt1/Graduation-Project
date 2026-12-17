@@ -1,0 +1,44 @@
+@model AttendanceAdjustViewModel
+
+<div class="modal fade" id="editAttendanceModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form asp-controller="Attendance" asp-action="Edit" method="post">
+                <div class="modal-header py-2">
+                    <h6 class="modal-title">Edit Attendance Record</h6>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" asp-for="RecordId" />
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="CheckInTime" class="form-label"></label>
+                            <input asp-for="CheckInTime" class="form-control" type="datetime-local" step="60" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="CheckOutTime" class="form-label"></label>
+                            <input asp-for="CheckOutTime" class="form-control" type="datetime-local" step="60" />
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Status" class="form-label"></label>
+                            <select asp-for="Status" class="form-select" asp-items="Html.GetEnumSelectList<AttendanceStatus>()"></select>
+                        </div>
+                        <div class="col-md-8">
+                            <label asp-for="Note" class="form-label"></label>
+                            <input asp-for="Note" class="form-control" placeholder="Reason for this change (audit trail)" />
+                        </div>
+                    </div>
+                    <p class="text-muted small mt-3 mb-0">
+                        Late minutes are recalculated from the department's work schedule. Every change is logged with your account.
+                    </p>
+                </div>
+                <div class="modal-footer py-2">
+                    <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-sm btn-primary">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
