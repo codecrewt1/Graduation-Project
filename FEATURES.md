@@ -1,7 +1,7 @@
 # Internal Employee Portal — Feature Summary
 
 **Internal Employee Portal, Attendance & IT/HR Help Desk**
-ASP.NET Core MVC (.NET 10) · 3-Tier Architecture · Custom Identity · EF Core / SQL Server
+ASP.NET Core MVC (.NET 9) · 3-Tier Architecture · Custom Identity · EF Core 9 / SQL Server
 
 ---
 

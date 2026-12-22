@@ -7,7 +7,7 @@
 | **Product name** | Internal Employee Portal |
 | **Version** | 1.0 |
 | **Date** | November 2026 |
-| **Platform** | ASP.NET Core MVC (.NET 10), SQL Server |
+| **Platform** | ASP.NET Core MVC (.NET 9), SQL Server |
 | **Architecture** | 3-Tier (Presentation → Business Logic → Data Access) |
 
 
@@ -45,7 +45,6 @@ Out of scope for version 1.0: department CRUD management, payroll, leave/vacatio
 
 ### 1.4 References
 
-- Implementation Plan: Internal Employee Portal (Internal Employee Portal) — project charter document
 - ASP.NET Core Identity documentation, Entity Framework Core documentation
 - IEEE Std 830-1998 — Recommended Practice for Software Requirements Specifications (structure adapted)
 
@@ -80,7 +79,7 @@ Internal Employee Portal is a self-contained internal portal for a single organi
 
 ### 2.4 Operating Environment
 
-- **Server:** Windows with .NET 10 runtime; SQL Server 2019+ / SQL Server LocalDB for development
+- **Server:** Windows with .NET 9 runtime; SQL Server 2019+ / SQL Server LocalDB for development
 - **Client:** any modern browser (Chrome, Edge, Firefox, Safari); responsive layout down to phone widths
 - **File storage:** local `wwwroot/uploads` folder for ticket attachments
 

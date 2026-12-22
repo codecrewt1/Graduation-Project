@@ -18,8 +18,7 @@ ASP.NET Core MVC (.NET 9) · 3-Tier Architecture · ASP.NET Core Identity · EF 
 - [Internal_Employee_Portal_Project_Booklet.pdf](Internal_Employee_Portal_Project_Booklet.pdf) — Project booklet
 - [Internal_Employee_Portal_Infographic_1920x1080.png](Internal_Employee_Portal_Infographic_1920x1080.png) — Project infographic
 - [Internal_Employee_Portal_Simple_v18.docx](Internal_Employee_Portal_Simple_v18.docx) — Project documentation (Word)
-- [Internal_Employee_Portal_Tasks.pdf](Internal_Employee_Portal_Tasks.pdf) — Tasks breakdown (PDF)
-- [ARCHITECTURE.md](ARCHITECTURE.md) · [SRS.md](SRS.md) · [FEATURES.md](FEATURES.md) · [TASKS.md](TASKS.md) · [PRESENTATION-STRENGTHS.md](PRESENTATION-STRENGTHS.md)
+- [ARCHITECTURE.md](ARCHITECTURE.md) · [SRS.md](SRS.md) · [FEATURES.md](FEATURES.md)
 
 ---
 
@@ -33,9 +32,11 @@ Strict 3-Tier Architecture (`Web → BLL → DAL`):
 
 ## Quick Start
 
+Open `InternalEmployeePortal.sln` in Visual Studio 2022 (`InternalEmployeePortal.Web` as Startup Project) and press **F5**, or run from the CLI:
+
 ```bash
-dotnet restore InternalEmployeePortal.slnx
-dotnet build InternalEmployeePortal.slnx
+dotnet restore InternalEmployeePortal.sln
+dotnet build InternalEmployeePortal.sln
 dotnet run --project InternalEmployeePortal.Web
 ```
 

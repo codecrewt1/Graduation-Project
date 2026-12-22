@@ -1,7 +1,7 @@
 # Internal Employee Portal — Architecture Document
 
 **Internal Employee Portal, Attendance & IT/HR Help Desk**
-ASP.NET Core MVC (.NET 10) · 3-Tier Architecture · Custom ASP.NET Core Identity · EF Core 10 / SQL Server
+ASP.NET Core MVC (.NET 9) · 3-Tier Architecture · Custom ASP.NET Core Identity · EF Core 9 / SQL Server
 
 ---
 
@@ -51,7 +51,7 @@ The composition root is `InternalEmployeePortal.Web/Program.cs` — the only pla
 ## 2. Solution Structure
 
 ```text
-InternalEmployeePortal.slnx
+InternalEmployeePortal.sln / InternalEmployeePortal.slnx
 ├── InternalEmployeePortal.Web/
 │   ├── Program.cs                  # composition root: DI, Identity cookies, seeding, middleware
 │   ├── Controllers/                # Account, Dashboard, Users, Attendance, Tickets, Announcements, Error
@@ -295,10 +295,10 @@ Dashboard renders _AttendanceWidget in the "checked in" state + success toast
 
 | Concern | Choice |
 |---|---|
-| Framework | ASP.NET Core MVC, .NET 10 |
+| Framework | ASP.NET Core MVC, .NET 9 |
 | Language | C# 13, nullable reference types enabled |
-| ORM | Entity Framework Core 10 (code-first, migrations) |
+| ORM | Entity Framework Core 9 (code-first, migrations) |
 | Database | SQL Server (LocalDB in development) |
 | Membership | ASP.NET Core Identity — **custom UI**, no Identity.UI |
 | UI | Bootstrap 5 + custom CSS (sidebar shell), vanilla JS |
-| Solution format | `.slnx` (XML solution) |
+| Solution format | `.sln` (Visual Studio) & `.slnx` (XML solution) |
