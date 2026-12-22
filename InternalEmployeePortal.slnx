@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="InternalEmployeePortal.Web/InternalEmployeePortal.Web.csproj" />
+  <Project Path="InternalEmployeePortal.BLL/InternalEmployeePortal.BLL.csproj" />
+  <Project Path="InternalEmployeePortal.DAL/InternalEmployeePortal.DAL.csproj" />
+</Solution>

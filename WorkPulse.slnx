@@ -1,5 +1,0 @@
-<Solution>
-  <Project Path="WorkPulse.Web/WorkPulse.Web.csproj" />
-  <Project Path="WorkPulse.BLL/WorkPulse.BLL.csproj" />
-  <Project Path="WorkPulse.DAL/WorkPulse.DAL.csproj" />
-</Solution>

@@ -1,0 +1,57 @@
+@using System.Security.Claims
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var categoryFilter = Context.Request.Query["category"].ToString();
+
+    bool isActive(string c, string? a = null) =>
+        controller == c && (a == null || ViewContext.RouteData.Values["action"]?.ToString() == a);
+
+    bool ticketsActive(string? category) =>
+        controller == "Tickets" &&
+        (string.IsNullOrEmpty(category) ? string.IsNullOrEmpty(categoryFilter) : categoryFilter == category);
+}
+<div class="wp-brand d-flex align-items-center gap-2 px-3">
+    <span class="wp-brand-icon">P</span>
+    <span class="fs-6 fw-semibold lh-sm">Internal Employee Portal</span>
+</div>
+
+<nav class="wp-nav flex-grow-1">
+    <a class="wp-link @(isActive("Dashboard") ? "active" : "")" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+
+    <div class="wp-section">Attendance</div>
+    <a class="wp-link @(isActive("Attendance", "MyAttendance") ? "active" : "")" asp-controller="Attendance" asp-action="MyAttendance">My Attendance</a>
+    @if (User.IsInRole(RoleNames.DepartmentManager) || User.IsInRole(RoleNames.SuperAdmin))
+    {
+        <a class="wp-link @(isActive("Attendance", "TeamAttendance") ? "active" : "")" asp-controller="Attendance" asp-action="TeamAttendance">Team Attendance</a>
+    }
+    @if (User.IsInRole(RoleNames.HrSpecialist) || User.IsInRole(RoleNames.HrManager) || User.IsInRole(RoleNames.SuperAdmin))
+    {
+        <a class="wp-link @(isActive("Attendance", "ManageAttendance") || isActive("Attendance", "Edit") ? "active" : "")" asp-controller="Attendance" asp-action="ManageAttendance">Manage Attendance</a>
+    }
+
+    <div class="wp-section">Help Desk</div>
+    <a class="wp-link @(ticketsActive(null) ? "active" : "")" asp-controller="Tickets" asp-action="Index">My Tickets</a>
+    @if (User.IsInRole(RoleNames.ItSupport) || User.IsInRole(RoleNames.ItManager) || User.IsInRole(RoleNames.SuperAdmin))
+    {
+        <a class="wp-link @(ticketsActive(nameof(TicketCategory.ItSupport)) ? "active" : "")" asp-controller="Tickets" asp-action="Index" asp-route-category="@TicketCategory.ItSupport">IT Queue</a>
+    }
+    @if (User.IsInRole(RoleNames.HrSpecialist) || User.IsInRole(RoleNames.HrManager) || User.IsInRole(RoleNames.SuperAdmin))
+    {
+        <a class="wp-link @(ticketsActive(nameof(TicketCategory.HrComplaint)) ? "active" : "")" asp-controller="Tickets" asp-action="Index" asp-route-category="@TicketCategory.HrComplaint">HR Complaints</a>
+    }
+
+    <div class="wp-section">Company</div>
+    <a class="wp-link @(isActive("Announcements", "Index") ? "active" : "")" asp-controller="Announcements" asp-action="Index">Announcements</a>
+    @if (User.IsInRole(RoleNames.HrSpecialist) || User.IsInRole(RoleNames.HrManager) || User.IsInRole(RoleNames.SuperAdmin))
+    {
+        <a class="wp-link @(isActive("Users") ? "active" : "")" asp-controller="Users" asp-action="Index">Employees</a>
+    }
+    @if (User.IsInRole(RoleNames.HrManager) || User.IsInRole(RoleNames.SuperAdmin))
+    {
+        <a class="wp-link @(isActive("Announcements", "Manage") ? "active" : "")" asp-controller="Announcements" asp-action="Manage">Manage Announcements</a>
+    }
+</nav>
+
+<div class="wp-sidebar-footer">
+    Signed in as @User.GetFullName()
+</div>

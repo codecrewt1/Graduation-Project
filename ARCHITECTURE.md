@@ -1,4 +1,4 @@
-# WorkPulse — Architecture Document
+# Internal Employee Portal — Architecture Document
 
 **Internal Employee Portal, Attendance & IT/HR Help Desk**
 ASP.NET Core MVC (.NET 10) · 3-Tier Architecture · Custom ASP.NET Core Identity · EF Core 10 / SQL Server
@@ -7,25 +7,25 @@ ASP.NET Core MVC (.NET 10) · 3-Tier Architecture · Custom ASP.NET Core Identit
 
 ## 1. System Overview
 
-WorkPulse follows a strict **3-Tier Architecture**. Each tier is a separate project in the solution, and each layer may only talk to the layer directly below it (`Web → BLL → DAL`). This keeps controllers thin, business rules centralized and testable, and persistence isolated behind repositories.
+Internal Employee Portal follows a strict **3-Tier Architecture**. Each tier is a separate project in the solution, and each layer may only talk to the layer directly below it (`Web → BLL → DAL`). This keeps controllers thin, business rules centralized and testable, and persistence isolated behind repositories.
 
 ```text
 ┌─────────────────────────────────────────────────────────┐
-│  1. Presentation Layer (WorkPulse.Web)                  │
+│  1. Presentation Layer (InternalEmployeePortal.Web)                  │
 │     ASP.NET Core Web App (MVC)                          │
 │     Controllers · ViewModels · Razor Views · JS/CSS     │
 └────────────────────────────┬────────────────────────────┘
                              │ calls services (DI)
                              ▼
 ┌─────────────────────────────────────────────────────────┐
-│  2. Business Logic Layer (WorkPulse.BLL)                │
+│  2. Business Logic Layer (InternalEmployeePortal.BLL)                │
 │     Class Library                                       │
 │     Services · DTOs · business rules · permission logic │
 └────────────────────────────┬────────────────────────────┘
                              │ repositories / Unit of Work
                              ▼
 ┌─────────────────────────────────────────────────────────┐
-│  3. Data Access Layer (WorkPulse.DAL)                   │
+│  3. Data Access Layer (InternalEmployeePortal.DAL)                   │
 │     Class Library                                       │
 │     Entities · Enums · DbContext · Repositories · Seeder│
 └────────────────────────────┬────────────────────────────┘
@@ -40,19 +40,19 @@ WorkPulse follows a strict **3-Tier Architecture**. Each tier is a separate proj
 
 | Project | Type | References |
 |---|---|---|
-| `WorkPulse.Web` | ASP.NET Core Web App (MVC) | BLL (+ EF Core *Design* for migrations) |
-| `WorkPulse.BLL` | Class Library | DAL |
-| `WorkPulse.DAL` | Class Library | Identity.EntityFrameworkCore, EF Core SqlServer |
+| `InternalEmployeePortal.Web` | ASP.NET Core Web App (MVC) | BLL (+ EF Core *Design* for migrations) |
+| `InternalEmployeePortal.BLL` | Class Library | DAL |
+| `InternalEmployeePortal.DAL` | Class Library | Identity.EntityFrameworkCore, EF Core SqlServer |
 
-The composition root is `WorkPulse.Web/Program.cs` — the only place where concrete services are wired to interfaces. BLL and DAL know nothing about HTTP.
+The composition root is `InternalEmployeePortal.Web/Program.cs` — the only place where concrete services are wired to interfaces. BLL and DAL know nothing about HTTP.
 
 ---
 
 ## 2. Solution Structure
 
 ```text
-WorkPulse.slnx
-├── WorkPulse.Web/
+InternalEmployeePortal.slnx
+├── InternalEmployeePortal.Web/
 │   ├── Program.cs                  # composition root: DI, Identity cookies, seeding, middleware
 │   ├── Controllers/                # Account, Dashboard, Users, Attendance, Tickets, Announcements, Error
 │   ├── Models/                     # ViewModels per screen + UI helpers (enum display, badge colors)
@@ -60,11 +60,11 @@ WorkPulse.slnx
 │   ├── Views/                      # Razor: 2 layouts, 6 shared partials, module views
 │   ├── wwwroot/                    # Bootstrap, site.css, site.js, uploaded ticket files
 │   └── appsettings.json            # connection string + SuperAdmin seed credentials
-├── WorkPulse.BLL/
+├── InternalEmployeePortal.BLL/
 │   ├── Common/                     # OperationResult, PagedResultDto<T>, ViewerContext
 │   ├── DTOs/                       # Attendance/Ticket/User/Announcement data contracts
 │   └── Services/                   # AttendanceService, TicketService, AnnouncementService, UserService
-└── WorkPulse.DAL/
+└── InternalEmployeePortal.DAL/
     ├── Constants/RoleNames.cs      # the 7 system roles + role-group sets
     ├── Enums/                      # EmploymentType, WorkMode, AttendanceStatus, TicketCategory/Priority/Status
     ├── Entities/                   # ApplicationUser, ApplicationRole, Department, AttendanceRecord,
@@ -79,14 +79,14 @@ WorkPulse.slnx
 
 ## 3. Layers in Detail
 
-### 3.1 Data Access Layer (WorkPulse.DAL)
+### 3.1 Data Access Layer (InternalEmployeePortal.DAL)
 
 - **Entities** — `ApplicationUser` extends Identity's user with HR profile fields (full name, job title, employment type, work mode, hire date, `IsActive`, department, self-referencing `DirectManagerId`). `ApplicationRole` extends Identity's role with a description.
 - **ApplicationDbContext** — `IdentityDbContext<ApplicationUser, ApplicationRole, string>`; configures every relationship explicitly. Delete rules: user-linked FKs are `Restrict` (history is never lost), user→department and announcement→department are `SetNull`, ticket→messages and message→attachments cascade. A **unique index on (EmployeeId, Date)** enforces one attendance record per employee per day. `TimeOnly`/`DateOnly` columns map to SQL `time`/`date`.
 - **Repositories & Unit of Work** — a generic repository (`IGenericRepository<T>`) offers tracked/untracked reads, predicate searches, nested `Include` paths (e.g. `"Messages.Sender"`), and `GetPagedAsync` (filter + order + page + total count). `IUnitOfWork` exposes typed repositories over one shared context with a single `SaveChangesAsync` — services never touch the `DbContext` directly.
 - **DbSeeder** — on first run: applies migrations, creates the 7 roles, the SuperAdmin account (from configuration) and 6 starter departments.
 
-### 3.2 Business Logic Layer (WorkPulse.BLL)
+### 3.2 Business Logic Layer (InternalEmployeePortal.BLL)
 
 - **Services** (registered as scoped, interface + implementation):
   - `AttendanceService` — check-in/out, lateness evaluation, month reports, team view, paged HR view, audited correction.
@@ -96,7 +96,7 @@ WorkPulse.slnx
 - **DTOs** — the only data shapes crossing into the Web layer.
 - **Common** — `OperationResult` (success/error/message/id), `PagedResultDto<T>`, and `ViewerContext` (the acting user's id + roles with helpers like `IsItStaff`, `IsHrManager`, `IsTicketStaff`). Controllers build a `ViewerContext` from the authenticated `ClaimsPrincipal`; services perform **all** permission checks against it.
 
-### 3.3 Presentation Layer (WorkPulse.Web)
+### 3.3 Presentation Layer (InternalEmployeePortal.Web)
 
 - **Controllers** — thin: build view models, call one or two services, map `OperationResult` to `TempData` toasts, redirect.
 - **Identity glue** — `AppClaimsPrincipalFactory` enriches the sign-in cookie with `FullName` and `DepartmentId` claims; `ClaimsPrincipalExtensions.ToViewer()` converts the request user into the BLL's `ViewerContext`.
@@ -119,7 +119,7 @@ ConfigureApplicationCookie()
   ├── LoginPath  = /Account/Login      ← our own Razor page
   ├── LogoutPath = /Account/Logout
   ├── AccessDeniedPath = /Account/AccessDenied
-  └── cookie: WorkPulse.Auth, HttpOnly, SameSite=Lax, 8h sliding
+  └── cookie: InternalEmployeePortal.Auth, HttpOnly, SameSite=Lax, 8h sliding
 ```
 
 There is no public registration: the only entry point for new accounts is the HR **Create Employee** screen. Deactivation is checked explicitly at login (`IsActive == false` ⇒ refused).

@@ -1,6 +1,6 @@
-# توزيع مهام العمل — مشروع WorkPulse
+# توزيع مهام العمل — مشروع Internal Employee Portal
 
-**اسم المشروع:** WorkPulse (Internal Employee Portal, Attendance & IT/HR Help Desk)  
+**اسم المشروع:** Internal Employee Portal (Internal Employee Portal, Attendance & IT/HR Help Desk)  
 **التقنيات:** ASP.NET Core MVC (.NET 9) — Entity Framework Core — SQL Server — ASP.NET Core Identity  
 **قائد الفريق:** Salah  
 **أعضاء الفريق:** Salah, Yousab, Azza, Alshaimaa, Tamer  
@@ -11,7 +11,7 @@
 
 | الاسم | النطاق المسؤول عنه |
 |---|---|
-| **Salah (Team Leader)** | تأسيس المعمارية (3-Tier)، إعداد طبقة قاعدة البيانات (`WorkPulse.DAL`)، الـ Repositories وUnit of Work، الـ Seeding، إعداد SQL Server، وإدارة الدمج |
+| **Salah (Team Leader)** | تأسيس المعمارية (3-Tier)، إعداد طبقة قاعدة البيانات (`InternalEmployeePortal.DAL`)، الـ Repositories وUnit of Work، الـ Seeding، إعداد SQL Server، وإدارة الدمج |
 | **Yousab** | نظام الحسابات والهوية (`Account` & `Claims`)، الأدوات المشتركة (`BLL/Common`)، ووحدة الحضور والانصراف (`Attendance`) كاملة |
 | **Azza** | وحدة مكتب الدعم الفني وشكاوى الموظفين (`Help Desk / Tickets`) كاملة |
 | **Alshaimaa** | وحدة إدارة الموظفين (`HR Users`) ووحدة الإعلانات الداخلية (`Announcements`) |
@@ -22,14 +22,14 @@
 ## 1. Salah (Team Leader) — المعمارية وطبقة قاعدة البيانات (`DAL`)
 
 ### 1.1 تأسيس المشروع والربط (`Solution & Composition Root`)
-- إنشاء الحل `WorkPulse.slnx` وتقسيمه إلى ثلاث طبقات (`WorkPulse.Web`، `WorkPulse.BLL`، `WorkPulse.DAL`) وضبط المراجع (`ProjectReferences`) باتجاه واحد فقط (`Web -> BLL -> DAL`).
-- إعداد `WorkPulse.Web/Program.cs`:
+- إنشاء الحل `InternalEmployeePortal.slnx` وتقسيمه إلى ثلاث طبقات (`InternalEmployeePortal.Web`، `InternalEmployeePortal.BLL`، `InternalEmployeePortal.DAL`) وضبط المراجع (`ProjectReferences`) باتجاه واحد فقط (`Web -> BLL -> DAL`).
+- إعداد `InternalEmployeePortal.Web/Program.cs`:
   - ربط `ApplicationDbContext` بقاعدة بيانات SQL Server عبر `appsettings.json`.
   - تسجيل `IUnitOfWork` وخدمات الطبقة الوسطى (`IAttendanceService`, `ITicketService`, `IAnnouncementService`, `IUserService`) بنطاق `Scoped`.
-  - إعداد خيارات ASP.NET Core Identity (سياسة كلمة المرور، البريد الفريد، قفل الحساب بعد 5 محاولات لمدة 15 دقيقة) وإعدادات Cookie الجلسة (`WorkPulse.Auth`).
+  - إعداد خيارات ASP.NET Core Identity (سياسة كلمة المرور، البريد الفريد، قفل الحساب بعد 5 محاولات لمدة 15 دقيقة) وإعدادات Cookie الجلسة (`InternalEmployeePortal.Auth`).
   - ضبط ترتيب الـ Middleware Pipeline واستدعاء `DbSeeder.SeedAsync` عند التشغيل.
 
-### 1.2 قاعدة البيانات وطبقة الوصول للبيانات (`WorkPulse.DAL`)
+### 1.2 قاعدة البيانات وطبقة الوصول للبيانات (`InternalEmployeePortal.DAL`)
 - `Data/ApplicationDbContext.cs`:
   - تعريف الجداول (`Departments`, `AttendanceRecords`, `Tickets`, `TicketMessages`, `TicketAttachments`, `Announcements`).
   - كتابة قواعد Fluent API في `OnModelCreating`:
@@ -52,16 +52,16 @@
 ## 2. Yousab — نظام الحسابات والأمان، الأدوات المشتركة، ووحدة الحضور والانصراف
 
 ### 2.1 نظام الحسابات والأمان (`Authentication, Claims & Errors`)
-- `WorkPulse.Web/Infrastructure/Claims.cs`:
+- `InternalEmployeePortal.Web/Infrastructure/Claims.cs`:
   - `AppClaimsPrincipalFactory`: حقن `FullName` و`DepartmentId` داخل الـ Cookie وقت تسجيل الدخول لتقليل استعلامات قاعدة البيانات.
   - `ClaimsPrincipalExtensions`: دوال `GetFullName()`, `GetDepartmentIdValue()`, و`ToViewer()` لبناء كائن الصلاحيات `ViewerContext`.
   - `ControllerExtensions`: دالة `SetResultMessage` لتمرير رسائل النجاح والخطأ إلى `TempData`.
-- `WorkPulse.Web/Controllers/AccountController.cs` و`ErrorController.cs`:
+- `InternalEmployeePortal.Web/Controllers/AccountController.cs` و`ErrorController.cs`:
   - `Login` (GET/POST): التحقق من تفعيل الحساب (`IsActive`) قبل السماح بالدخول، وتطبيق قفل الحساب عند تكرار الخطأ.
   - `Logout` (POST مع `ValidateAntiForgeryToken`)، و`ChangePassword` (GET/POST مع تحديث الجلسة عبر `RefreshSignInAsync`)، و`AccessDenied`.
 - شاشات `Views/Account/` (`Login.cshtml`, `ChangePassword.cshtml`, `AccessDenied.cshtml`) و`Views/Shared/Error.cshtml`.
 
-### 2.2 الأدوات المشتركة في طبقة المنطق (`WorkPulse.BLL/Common`)
+### 2.2 الأدوات المشتركة في طبقة المنطق (`InternalEmployeePortal.BLL/Common`)
 - `OperationResult.cs`: تغليف نتيجة أي عملية (`Success`, `SuccessMessage`, `ErrorMessage`, `ResultId`).
 - `PagedResultDto.cs`: نموذج موحد لنتائج الصفحات (`Items`, `Page`, `PageSize`, `TotalCount`, `TotalPages`, `HasPrevious`, `HasNext`).
 - `ViewerContext.cs`: تمثيل المستخدم الحالي وأدواره للتحقق من الصلاحيات داخل الخدمات (`IsSuperAdmin`, `IsManager`, `IsHrManager`, `IsHrAdmin`, `IsHrStaff`, `IsItStaff`, `IsTicketStaff`).
@@ -131,8 +131,8 @@
 - `wwwroot/css/site.css` و`wwwroot/js/site.js`: تنسيق القائمة الجانبية (`Sidebar`) المتجاوبة مع الشاشات الصغيرة، الشريط العلوي، الكروت، وإدارة إشعارات الـ Toast ونوافذ التأكيد.
 
 ### 5.2 الـ ViewModels ومساعدات العرض (`Models`)
-- `WorkPulse.Web/Models/ViewModels.cs`: بناء كافة الـ ViewModels لشاشات الحسابات، الموظفين، الحضور، التذاكر، الإعلانات، والداشبورد مع قواعد التحقق (`Data Annotations`).
-- `WorkPulse.Web/Models/UiHelpers.cs` و`ErrorViewModel.cs`: تنسيق أسماء الـ Enums والأدوار (`EnumDisplay`) وتوحيد ألوان الشارات (`BadgeColors`).
+- `InternalEmployeePortal.Web/Models/ViewModels.cs`: بناء كافة الـ ViewModels لشاشات الحسابات، الموظفين، الحضور، التذاكر، الإعلانات، والداشبورد مع قواعد التحقق (`Data Annotations`).
+- `InternalEmployeePortal.Web/Models/UiHelpers.cs` و`ErrorViewModel.cs`: تنسيق أسماء الـ Enums والأدوار (`EnumDisplay`) وتوحيد ألوان الشارات (`BadgeColors`).
 
 ### 5.3 المكونات المشتركة (`Views/Shared/Partials/`)
 - `_Sidebar.cshtml`: بناء القائمة الجانبية وتصفية الروابط حسب صلاحيات الدور الحالي.

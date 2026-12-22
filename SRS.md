@@ -1,10 +1,10 @@
-# Software Requirements Specification — WorkPulse
+# Software Requirements Specification — Internal Employee Portal
 
 **Internal Employee Portal, Attendance & IT/HR Help Desk**
 
 | | |
 |---|---|
-| **Product name** | WorkPulse |
+| **Product name** | Internal Employee Portal |
 | **Version** | 1.0 |
 | **Date** | November 2026 |
 | **Platform** | ASP.NET Core MVC (.NET 10), SQL Server |
@@ -18,11 +18,11 @@
 
 ### 1.1 Purpose
 
-This document specifies the functional and non-functional requirements of **WorkPulse**, an internal web application that brings daily employee check-ins/check-outs, IT technical support tickets, HR complaints, and company announcements together in one secure place. It is intended for the development team, testers, and project stakeholders as the authoritative reference for what the system must do.
+This document specifies the functional and non-functional requirements of **Internal Employee Portal**, an internal web application that brings daily employee check-ins/check-outs, IT technical support tickets, HR complaints, and company announcements together in one secure place. It is intended for the development team, testers, and project stakeholders as the authoritative reference for what the system must do.
 
 ### 1.2 Scope
 
-WorkPulse serves one organization and provides:
+Internal Employee Portal serves one organization and provides:
 
 - **Attendance** — one-click check-in/check-out from the dashboard, automatic late-minute calculation against the department's work schedule, personal logs with monthly summaries, manager view of direct reports, and an HR management screen with an audited correction workflow.
 - **Help Desk** — a ticket system split into two queues: **IT Support** (technical issues) and **HR Complaints** (workplace issues), with priorities, status workflow, escalation, staff replies, private internal notes, file attachments, and a creator rating after resolution.
@@ -45,7 +45,7 @@ Out of scope for version 1.0: department CRUD management, payroll, leave/vacatio
 
 ### 1.4 References
 
-- Implementation Plan: WorkPulse (Internal Employee Portal) — project charter document
+- Implementation Plan: Internal Employee Portal (Internal Employee Portal) — project charter document
 - ASP.NET Core Identity documentation, Entity Framework Core documentation
 - IEEE Std 830-1998 — Recommended Practice for Software Requirements Specifications (structure adapted)
 
@@ -55,7 +55,7 @@ Out of scope for version 1.0: department CRUD management, payroll, leave/vacatio
 
 ### 2.1 Product Perspective
 
-WorkPulse is a self-contained internal portal for a single organization. It replaces ad-hoc processes (paper attendance, chat-based IT requests, verbal complaints) with a single auditable system. It runs on the company's infrastructure against a SQL Server database and is accessed with a browser from desktop or mobile.
+Internal Employee Portal is a self-contained internal portal for a single organization. It replaces ad-hoc processes (paper attendance, chat-based IT requests, verbal complaints) with a single auditable system. It runs on the company's infrastructure against a SQL Server database and is accessed with a browser from desktop or mobile.
 
 ### 2.2 Product Functions (High Level)
 
@@ -86,7 +86,7 @@ WorkPulse is a self-contained internal portal for a single organization. It repl
 
 ### 2.5 Design and Implementation Constraints
 
-- **3-Tier architecture is mandatory**: Presentation (WorkPulse.Web) → Business Logic (WorkPulse.BLL) → Data Access (WorkPulse.DAL). Each layer references only the layer directly below it.
+- **3-Tier architecture is mandatory**: Presentation (InternalEmployeePortal.Web) → Business Logic (InternalEmployeePortal.BLL) → Data Access (InternalEmployeePortal.DAL). Each layer references only the layer directly below it.
 - **Custom ASP.NET Core Identity** without the default `Identity.UI` package — every login/users screen is custom-built Razor UI.
 - **No public sign-up** — accounts exist only when HR (or SuperAdmin) creates them.
 - Controllers must stay thin: no database access or business rules inside controllers; all rules live in BLL services; all persistence goes through repositories/Unit of Work.
@@ -208,7 +208,7 @@ Requirement IDs: `FR-<module>.<number>`. Priority: **M** = Must, **S** = Should.
 
 ### 5.2 Data Interfaces
 
-- SQL Server database `WorkPulseDb` (tables for Identity + departments, attendance records, tickets, ticket messages, ticket attachments, announcements).
+- SQL Server database `InternalEmployeePortalDb` (tables for Identity + departments, attendance records, tickets, ticket messages, ticket attachments, announcements).
 - Local file system for ticket attachments under `wwwroot/uploads/tickets/<year>/<month>/`.
 
 ### 5.3 Startup Seeding (first run)
